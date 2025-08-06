@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Saludos y Despedidas - Review Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 2rem;
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 15px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .spanish-text {
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .option-btn:hover {
+            background: #f0f8ff;
+            border-color: #4ecdc4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-btn.correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+            animation: pulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin: 1rem 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.correct {
+            color: #27ae60;
+        }
+
+        .feedback.incorrect {
+            color: #e74c3c;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .next-btn:hover {
+            background: linear-gradient(135deg, #44a08d, #4ecdc4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .next-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .game-complete {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(135deg, #ee5a24, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 1rem;
+                margin: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>¡Saludos y Despedidas!</h1>
+        <p class="subtitle">Spanish Greetings & Farewells Review Game</p>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Correct</div>
+                <div class="score-value" id="correct-score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Question</div>
+                <div class="score-value" id="current-question">1</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Total</div>
+                <div class="score-value" id="total-questions">15</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div id="game-area">
+            <div class="question-card">
+                <div class="question-text">What does this mean in English?</div>
+                <div class="spanish-text" id="spanish-phrase"></div>
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Options will be populated by JavaScript -->
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+            
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>
+                Next Question
+            </button>
+        </div>
+
+        <div id="game-complete" class="game-complete" style="display: none;">
+            <h2>¡Excelente trabajo!</h2>
+            <div class="final-score" id="final-score"></div>
+            <p>You've completed the review game!</p>
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { spanish: "Hola", english: "Hello", options: ["Hello", "Goodbye", "Good morning", "Good night"] },
+            { spanish: "Adiós", english: "Goodbye", options: ["Hello", "Goodbye", "See you later", "Good evening"] },
+            { spanish: "Buenos días", english: "Good morning", options: ["Good morning", "Good afternoon", "Good evening", "Good night"] },
+            { spanish: "Buenas tardes", english: "Good afternoon", options: ["Good morning", "Good afternoon", "Good evening", "Good night"] },
+            { spanish: "Buenas noches", english: "Good evening/Good night", options: ["Good morning", "Good afternoon", "Good evening/Good night", "See you later"] },
+            { spanish: "¿Cómo estás?", english: "How are you?", options: ["How are you?", "What's your name?", "Where are you from?", "How old are you?"] },
+            { spanish: "Muy bien", english: "Very well", options: ["Very well", "Not bad", "Terrible", "So-so"] },
+            { spanish: "¿Y tú?", english: "And you?", options: ["And you?", "Thank you", "You're welcome", "Excuse me"] },
+            { spanish: "Hasta luego", english: "See you later", options: ["See you later", "See you tomorrow", "Goodbye", "Good night"] },
+            { spanish: "Hasta mañana", english: "See you tomorrow", options: ["See you later", "See you tomorrow", "See you soon", "Goodbye"] },
+            { spanish: "¿Cómo te llamas?", english: "What's your name?", options: ["What's your name?", "How are you?", "Where are you from?", "Nice to meet you"] },
+            { spanish: "Me llamo...", english: "My name is...", options: ["My name is...", "I am from...", "I am... years old", "Nice to meet you"] },
+            { spanish: "Mucho gusto", english: "Nice to meet you", options: ["Nice to meet you", "Thank you", "You're welcome", "Excuse me"] },
+            { spanish: "De nada", english: "You're welcome", options: ["Thank you", "You're welcome", "Excuse me", "I'm sorry"] },
+            { spanish: "Gracias", english: "Thank you", options: ["Thank you", "You're welcome", "Excuse me", "I'm sorry"] }
+        ];
+
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let selectedAnswer = null;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('spanish-phrase').textContent = question.spanish;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            // Update progress bar
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            // Shuffle options
+            const shuffledOptions = shuffleArray(question.options);
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+
+            // Reset UI
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').disabled = true;
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answer, buttonElement) {
+            if (selectedAnswer !== null) return; // Prevent multiple selections
+
+            selectedAnswer = answer;
+            const question = questions[currentQuestion];
+            const isCorrect = answer === question.english;
+
+            // Disable all buttons
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                if (btn.textContent === question.english) {
+                    btn.classList.add('correct');
+                } else if (btn === buttonElement && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            if (isCorrect) {
+                feedback.textContent = '¡Correcto! 🎉';
+                feedback.className = 'feedback correct';
+                correctAnswers++;
+                document.getElementById('correct-score').textContent = correctAnswers;
+            } else {
+                feedback.textContent = `Incorrect. The answer is: ${question.english}`;
+                feedback.className = 'feedback incorrect';
+            }
+
+            // Enable next button
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showGameComplete();
+            } else {
+                // Reset button styles
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons.forEach(btn => {
+                    btn.style.pointerEvents = 'auto';
+                    btn.classList.remove('correct', 'incorrect');
+                });
+                
+                loadQuestion();
+            }
+        }
+
+        function showGameComplete() {
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('game-complete').style.display = 'block';
+            
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            document.getElementById('final-score').textContent = `${correctAnswers}/${questions.length} (${percentage}%)`;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            correctAnswers = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('correct-score').textContent = '0';
+            document.getElementById('game-area').style.display = 'block';
+            document.getElementById('game-complete').style.display = 'none';
+            
+            loadQuestion();
+        }
+
+        // Initialize the game
+        loadQuestion();
+    </script>
+</body>
+</html>
